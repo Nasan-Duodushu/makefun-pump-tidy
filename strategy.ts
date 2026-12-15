@@ -203,7 +203,12 @@ export function createStrategy() {
         if (biggest / buySol > P.maxWhaleShare) continue;
 
         const ticketSol = Math.min(P.ticketCapSol, Math.max(P.ticketFloorSol, reserveSol * P.ticketFracOfReserve));
-        candidates.push({ mint, score: buyShare * 2 + buyers.size / 20 + gain, ticketSol });
+        // Rank broad tapes above whale-led ones: a push one wallet can
+        // reverse alone is worth less than the same buy share spread
+        // across many buyers, so penalise concentration in the score.
+        const whaleShare = biggest / buySol;
+        const score = buyShare * 2 + buyers.size / 20 + gain - whaleShare * 0.5;
+        candidates.push({ mint, score, ticketSol });
       }
 
       candidates.sort((a, b) => b.score - a.score);
